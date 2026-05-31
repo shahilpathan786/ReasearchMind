@@ -5,9 +5,6 @@ langchain-community>=0.2.0
 langchain-openai>=0.1.0
 langchain-mistralai>=0.0.11
 
-# Mistral AI
-mistral-sdk>=0.0.11
-
 # OpenAI
 openai>=1.30.0
 
