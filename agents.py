@@ -1,7 +1,5 @@
-from langchain.agents import create_react_agent, AgentExecutor
 import os
-from main import scrape_url , web_search
-from langchain_community.tools import tool
+from main import scrape_url, web_search
 from langchain_mistralai.chat_models import ChatMistralAI
 from dotenv import load_dotenv
 from rich import print
@@ -10,20 +8,25 @@ from langchain_core.output_parsers import StrOutputParser
 
 load_dotenv()
 
+llm = ChatMistralAI(model="mistral-small", temperature=0)
 
-llm = ChatMistralAI(model= "mistral-small" , temperature=0)
+class SimpleAgent:
+    def __init__(self, tool):
+        self.tool = tool
+    
+    def invoke(self, input_dict):
+        query = input_dict.get("input", "")
+        try:
+            result = self.tool.invoke(query)
+            return {"output": result}
+        except Exception as e:
+            return {"output": f"Error: {str(e)}"}
 
 def build_search_agent():
-    tools = [web_search]
-    prompt = ChatPromptTemplate.from_template("You are a research expert. Use the web_search tool to find information about: {input}")
-    agent = create_react_agent(llm, tools, prompt)
-    return AgentExecutor(agent=agent, tools=tools, verbose=False)
+    return SimpleAgent(web_search)
 
 def build_reader_agent():
-    tools = [scrape_url]
-    prompt = ChatPromptTemplate.from_template("You are a content extractor. Use the scrape_url tool to get content from URLs about: {input}")
-    agent = create_react_agent(llm, tools, prompt)
-    return AgentExecutor(agent=agent, tools=tools, verbose=False)
+    return SimpleAgent(scrape_url)
 
 # system prompt
 
